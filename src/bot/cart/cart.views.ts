@@ -1,17 +1,20 @@
+import { icons } from "../../utils/icons.js";
+
 export const cartView = {
   cart_empty(notices: string[]) {
     return `
-    ${notices.length > 0 ? `<blockquote>${notices.join("\n")}</blockquote>` : ""}
+    ${notices.length > 0 ? `<blockquote>${icons.warn} ${notices.join("\n")}</blockquote>` : ""}
     <table>
-      <tr><td align="center"><b>Корзина пуста</b></td></tr>
+      <tr><td align="center">${icons.box} <b>Корзина пуста</b></td></tr>
     </table>
 
     <tg-button-row align="center">
-      <tg-button type="callback_data" data="catalog" style="primary">Каталог</tg-button>
-      <tg-button type="callback_data" data="main_menu">Главное меню</tg-button>
+      <tg-button type="callback_data" data="catalog" style="primary">${icons.catalog} Каталог</tg-button>
+      <tg-button type="callback_data" data="main_menu">${icons.shop} Главное меню</tg-button>
     </tg-button-row>
   `;
   },
+
   cart_list(
     notices: string[],
     validItems: {
@@ -25,8 +28,7 @@ export const cartView = {
     total: number,
   ) {
     return `
-
-  ${notices.length > 0 ? `<blockquote>${notices.join("\n")}</blockquote>` : ""}
+  ${notices.length > 0 ? `<blockquote>${icons.warn} ${notices.join("\n")}</blockquote>` : ""}
   <table>
     <tr>
       <td><b>Позиция</b></td>
@@ -66,109 +68,95 @@ export const cartView = {
     .join("")}
 
   <tg-button-row align="center">
-    <tg-button type="callback_data" data="checkout" style="primary">Оформить заказ</tg-button>
-    <tg-button type="callback_data" data="clear_cart" style="danger">Очистить</tg-button>
+    <tg-button type="callback_data" data="checkout" style="primary">${icons.ok} Оформить заказ</tg-button>
+    <tg-button type="callback_data" data="clear_cart" style="danger">${icons.trash} Очистить</tg-button>
   </tg-button-row>
 
   <tg-button-row align="center">
-    <tg-button type="callback_data" data="main_menu">Главное меню</tg-button>
+    <tg-button type="callback_data" data="main_menu">${icons.shop} Главное меню</tg-button>
   </tg-button-row>
 `;
   },
+
   clear_cart: ` <table>
-     <tr><td align="center"><b>Корзина очищена</b></td></tr>
-     <tr><td align="center"><b>вернитесь в главное меню</b></td></tr>
-     
+     <tr><td align="center">${icons.trash} <b>Корзина очищена</b></td></tr>
+     <tr><td align="center"><b>Вернитесь в главное меню</b></td></tr>
 </table>
 
-
   <tg-button-row align="center">
-    <tg-button type="callback_data" data="main_menu">
-      Главное меню
-    </tg-button>
+    <tg-button type="callback_data" data="main_menu">${icons.shop} Главное меню</tg-button>
   </tg-button-row>`,
+
   cart_checkout_phone: ` <table>
-   <tr><td align="center"><b>Оформление заказа</b></td></tr>
+   <tr><td align="center">${icons.phone} <b>Оформление заказа</b></td></tr>
 <tr><td align="center"><b>Введите номер телефона</b></td></tr>
 <tr><td align="center">Формат: +7 XXX XXX XX XX</td></tr>
-     
 </table>
 
-
   <tg-button-row align="center">
-    <tg-button type="callback_data" data="cancel_order">
-      Отмена
-    </tg-button>
+    <tg-button type="callback_data" data="cancel_order">${icons.cancel} Отмена</tg-button>
   </tg-button-row>`,
+
   phone_error: ` <table>
-   <tr><td align="center"><b>Ошибка</b></td></tr>
+   <tr><td align="center">${icons.warn} <b>Ошибка</b></td></tr>
 <tr><td align="center"><b>Телефон указан неверно</b></td></tr>
 <tr><td align="center"><b>Повторите попытку</b></td></tr>
 <tr><td align="center">Формат: +7 XXX XXX XX XX</td></tr>
-     
 </table>
 
-
   <tg-button-row align="center">
-    <tg-button type="callback_data" data="cancel_order">
-      Отмена
-    </tg-button>
+    <tg-button type="callback_data" data="cancel_order">${icons.cancel} Отмена</tg-button>
   </tg-button-row>`,
+
   cart_checkout_address(phone: string) {
     return ` <table>
     <tr>
-      <td align="center"><b>Заполнение данных</b></td>
+      <td colspan="2" align="center">${icons.address} <b>Заполнение данных</b></td>
     </tr>
 
     <tr>
-      <td align="center"><b>Телефон:</b></td>
+      <td align="center">${icons.phone} <b>Телефон:</b></td>
       <td align="center">${phone}</td>
     </tr>
 
-
     <tr>
-      <td align="center"><b>Введите адрес доставки</b></td>
+      <td colspan="2" align="center"><b>Введите адрес доставки</b></td>
     </tr>
     <tr>
-      <td align="center">Минимум 5 символов</td>
+      <td colspan="2" align="center">Минимум 5 символов</td>
     </tr>
   </table>
 
-
   <tg-button-row align="center">
-    <tg-button type="callback_data" data="cancel_order">
-      Отмена
-    </tg-button>
+    <tg-button type="callback_data" data="cancel_order">${icons.cancel} Отмена</tg-button>
   </tg-button-row>`;
   },
+
   address_error(phone: string | undefined) {
     return `
   <table>
     <tr>
-      <td align="center"><b>Ошибка</b></td>
+      <td colspan="2" align="center">${icons.warn} <b>Ошибка</b></td>
     </tr>
 
     <tr>
-      <td align="center"><b>Телефон:</b></td>
+      <td align="center">${icons.phone} <b>Телефон:</b></td>
       <td align="center">${phone}</td>
     </tr>
 
-
     <tr>
-      <td align="center"><b>Адрес не найден</b></td>
+      <td colspan="2" align="center"><b>Адрес не найден</b></td>
     </tr>
     <tr>
-      <td align="center">Введите снова</td>
+      <td colspan="2" align="center">Введите снова</td>
     </tr>
   </table>
 
-
   <tg-button-row align="center">
-    <tg-button type="callback_data" data="cancel_order">
-      Отмена
-    </tg-button>
+    <tg-button type="callback_data" data="cancel_order">${icons.cancel} Отмена</tg-button>
   </tg-button-row>`;
   },
+
   cart_checkout_confirm(
     cart: {
       quantity: number;
@@ -184,7 +172,7 @@ export const cartView = {
     return `
 <table>
   <tr>
-    <td colspan="2" align="center"><b>Проверьте заказ</b></td>
+    <td colspan="2" align="center">${icons.orders} <b>Проверьте заказ</b></td>
   </tr>
   <tr>
     <td colspan="2"><b>Товары:</b></td>
@@ -206,21 +194,22 @@ export const cartView = {
     <td align="right"><b>${total.toLocaleString("ru-RU")} ₸</b></td>
   </tr>
   <tr>
-    <td><b>Телефон:</b></td>
+    <td>${icons.phone} <b>Телефон:</b></td>
     <td align="right">${phone}</td>
   </tr>
   <tr>
-    <td><b>Адрес:</b></td>
+    <td>${icons.address} <b>Адрес:</b></td>
     <td align="right">${address}</td>
   </tr>
 </table>
 
 <tg-button-row align="center">
-  <tg-button type="callback_data" data="confirm_order" style="success">Подтвердить</tg-button>
-  <tg-button type="callback_data" data="cancel_order" style="danger">Отмена</tg-button>
+  <tg-button type="callback_data" data="confirm_order" style="success">${icons.ok} Подтвердить</tg-button>
+  <tg-button type="callback_data" data="cancel_order" style="danger">${icons.cancel} Отмена</tg-button>
 </tg-button-row>
 `;
   },
+
   cart_receipt(
     order: {
       id: number;
@@ -239,7 +228,7 @@ export const cartView = {
     return `
 <table>
   <tr>
-    <td colspan="2" align="center"><b>Чек покупателя</b></td>
+    <td colspan="2" align="center">${icons.orders} <b>Чек покупателя</b></td>
   </tr>
   <tr>
     <td><b>Заказ:</b></td>
@@ -265,11 +254,11 @@ export const cartView = {
     <td align="right"><b>${order.totalPrice.toLocaleString("ru-RU")} ₸</b></td>
   </tr>
   <tr>
-    <td><b>Телефон:</b></td>
+    <td>${icons.phone} <b>Телефон:</b></td>
     <td align="right">${order.phone}</td>
   </tr>
   <tr>
-    <td><b>Адрес:</b></td>
+    <td>${icons.address} <b>Адрес:</b></td>
     <td align="right">${order.address}</td>
   </tr>
 </table>
@@ -277,10 +266,11 @@ export const cartView = {
 <p><tg-spoiler>Спасибо за покупку! Заказ на модерации, сообщим после проверки.</tg-spoiler></p>
 
 <tg-button-row align="center">
-  <tg-button type="callback_data" data="main_menu" style="primary">Главное меню</tg-button>
+  <tg-button type="callback_data" data="main_menu" style="primary">${icons.shop} Главное меню</tg-button>
 </tg-button-row>
 `;
   },
+
   cart_adminMessage(
     order: {
       id: number;
@@ -303,18 +293,18 @@ export const cartView = {
     return `
 <table>
   <tr>
-    <td colspan="2" align="center"><b>Новый заказ №${order.id}</b></td>
+    <td colspan="2" align="center">${icons.orders} <b>Новый заказ №${order.id}</b></td>
   </tr>
   <tr>
     <td><b>Клиент:</b></td>
     <td align="right">${user.firstName ?? "Без имени"} (@${user.username ?? "нет"})</td>
   </tr>
   <tr>
-    <td><b>Телефон:</b></td>
+    <td>${icons.phone} <b>Телефон:</b></td>
     <td align="right">${order.phone}</td>
   </tr>
   <tr>
-    <td><b>Адрес:</b></td>
+    <td>${icons.address} <b>Адрес:</b></td>
     <td align="right">${order.address}</td>
   </tr>
   <tr>
@@ -339,8 +329,8 @@ export const cartView = {
 </table>
 
 <tg-button-row align="center">
-  <tg-button type="callback_data" data="admin_confirm:${order.id}" style="success">Принять заказ</tg-button>
-  <tg-button type="callback_data" data="admin_cancel:${order.id}" style="danger">Отменить заказ</tg-button>
+  <tg-button type="callback_data" data="admin_confirm:${order.id}" style="success">${icons.ok} Принять заказ</tg-button>
+  <tg-button type="callback_data" data="admin_cancel:${order.id}" style="danger">${icons.cancel} Отменить заказ</tg-button>
 </tg-button-row>
 `;
   },

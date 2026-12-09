@@ -1,21 +1,19 @@
+import { icons } from "../../utils/icons.js";
+
 const ORDER_STATUS: Record<string, string> = {
-  NEW: "Ожидает подтверждения",
-  CONFIRMED: "Подтвержден",
-  CANCELLED: "Отменен",
+  NEW: `${icons.warn} Ожидает подтверждения`,
+  CONFIRMED: `${icons.ok} Подтвержден`,
+  CANCELLED: `${icons.cancel} Отменен`,
 };
 
 export const ordersView = {
   empty: `<table>
-     <tr><td align="center"><b>Заказов нет</b></td></tr>
+     <tr><td align="center">${icons.orders} <b>Заказов нет</b></td></tr>
 </table>
 
     <tg-button-row align="center">
-      <tg-button type="callback_data" data="catalog" >
-        Каталог
-      </tg-button>
-      <tg-button type="callback_data" data="main_menu" >
-        Главное меню
-      </tg-button>
+      <tg-button type="callback_data" data="catalog">${icons.catalog} Каталог</tg-button>
+      <tg-button type="callback_data" data="main_menu">${icons.shop} Главное меню</tg-button>
     </tg-button-row>`,
 
   list(
@@ -28,7 +26,7 @@ export const ordersView = {
     return `
 <table>
   <tr>
-    <td align="center"><b>Мои заказы</b></td>
+    <td align="center">${icons.orders} <b>Мои заказы</b></td>
   </tr>
 </table>
 
@@ -42,7 +40,7 @@ ${orders
   .join("\n")}
 
 <tg-button-row align="center">
-  <tg-button type="callback_data" data="main_menu">Назад</tg-button>
+  <tg-button type="callback_data" data="main_menu">${icons.back} Назад</tg-button>
 </tg-button-row>
 `;
   },
@@ -62,7 +60,7 @@ ${orders
   }) {
     return `<table>
   <tr>
-    <td colspan="2" align="center"><b>Заказ №${orderDetails.id}</b></td>
+    <td colspan="2" align="center">${icons.orders} <b>Заказ №${orderDetails.id}</b></td>
   </tr>
   <tr>
     <td><b>Статус:</b></td>
@@ -73,11 +71,11 @@ ${orders
     <td align="right">${orderDetails.createdAt.toLocaleDateString("ru-RU")}</td>
   </tr>
   <tr>
-    <td><b>Телефон:</b></td>
+    <td>${icons.phone} <b>Телефон:</b></td>
     <td align="right">${orderDetails.phone ?? "—"}</td>
   </tr>
   <tr>
-    <td><b>Адрес:</b></td>
+    <td>${icons.address} <b>Адрес:</b></td>
     <td align="right">${orderDetails.address ?? "—"}</td>
   </tr>
   <tr>
@@ -102,8 +100,8 @@ ${orders
 </table>
 
 <tg-button-row align="center">
-  <tg-button type="callback_data" data="my_orders">Назад</tg-button>
-  <tg-button type="callback_data" data="main_menu">Главное меню</tg-button>
+  <tg-button type="callback_data" data="my_orders">${icons.back} Назад</tg-button>
+  <tg-button type="callback_data" data="main_menu">${icons.shop} Главное меню</tg-button>
 </tg-button-row>
 `;
   },
