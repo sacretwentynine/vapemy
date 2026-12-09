@@ -1,0 +1,75 @@
+// use prisma-8
+
+model User {
+    id Int @id  @default(autoincrement())
+    telegramId BigInt @unique
+    username String?
+    firstName String?
+    createdAt DateTime @default(now())
+    cartItems CartItem[]
+    orders Order[]
+}
+
+model Category {
+    id Int @id  @default(autoincrement())
+    name String @unique
+    products Product[]
+}
+
+
+model Product {
+    id Int @id  @default(autoincrement())
+    name String 
+    description String?
+    imageUrl String?
+    categoryId Int
+    category Category @relation(fields: [categoryId],references: [id])
+    productVariants ProductVariant[]
+}
+
+model ProductVariant {
+    id Int @id  @default(autoincrement())
+    name String
+    price Int
+    stock Int @default(0) 
+    productId Int
+    product Product @relation(fields: [productId], references: [id])
+    cartItems CartItem[]
+    orderItems OrderItem[]
+    isDeleted Boolean @default(false)
+
+}
+
+model CartItem {
+    id Int @id  @default(autoincrement())
+    quantity Int @default(1)
+    userId Int
+    user User @relation(fields: [userId], references: [id])
+    variantId Int
+    variant ProductVariant @relation(fields: [variantId], references: [id])
+    @@unique([userId, variantId])
+}
+
+model Order {
+    id Int @id  @default(autoincrement())
+    totalPrice Int 
+    status String @default("NEW")
+    createdAt DateTime @default(now())
+    phone String?
+    address String?
+    userId Int
+    user User @relation(fields: [userId], references: [id])
+    items OrderItem[]
+} 
+
+model OrderItem {
+    id Int @id  @default(autoincrement())
+    quantity Int
+    price Int
+    orderId Int
+    order Order @relation(fields: [orderId], references: [id])
+    variantId Int
+    variant ProductVariant @relation(fields: [variantId], references: [id])
+
+}
+

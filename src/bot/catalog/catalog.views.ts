@@ -1,0 +1,90 @@
+export const catalogView = {
+  categories(categories: { id: number; name: string }[]) {
+    return `
+  <table>
+     <tr><td align="center"><b>Vapemy</b></td></tr>
+     <tr><td align="center"><b>Каталог</b></td></tr>
+     <tr><td align="center"><b>Выбери категорию</b></td></tr>
+  </table>
+
+${categories
+  .map((cat) => {
+    return ` <tg-button-row align="center">
+      <tg-button type="callback_data" data="cat:${cat.id}" >
+        ${cat.name}
+      </tg-button>
+    </tg-button-row>`;
+  })
+  .join("\n")}
+  
+<tg-button-row align="center">
+      <tg-button type="callback_data" data="main_menu" >
+      Назад
+      </tg-button>
+    </tg-button-row>
+  `;
+  },
+
+  products(availableProd: { id: number; name: string }[]) {
+    return `
+   <table>
+     <tr><td align="center"><b>Vapemy</b></td></tr>
+     ${
+       availableProd.length > 0
+         ? `<tr><td align="center"><b>Выбери продукцию</b></td></tr>`
+         : `<tr><td align="center"><b>В этой категории продукции нет</b></td></tr>`
+     } 
+   </table>
+
+${availableProd
+  .map((prod) => {
+    return ` <tg-button-row align="center">
+      <tg-button type="callback_data" data="prod:${prod.id}" >
+        ${prod.name}
+      </tg-button>
+    </tg-button-row>`;
+  })
+  .join("\n")}
+  
+<tg-button-row align="center">
+      <tg-button type="callback_data" data="catalog" >
+      Назад
+      </tg-button>
+    </tg-button-row>
+  `;
+  },
+
+  productDetails(
+    product: {
+      name: string;
+      description: string | null;
+      imageUrl: string | null;
+      categoryId: number;
+    },
+    available: { id: number; name: string; price: number; stock: number }[],
+  ) {
+    return `
+${product.imageUrl ? '<img src="tg://photo?id=banner">' : ""}
+   <table>
+     <tr><td align="center"><b>Vapemy</b></td></tr>
+     <tr><td align="center"><b> ${product.name}</b>\n\n${product.description ?? "оригинальный товар"} \n\n Выберите вариант:</td></tr>
+   </table>
+
+${available
+  .map((v) => {
+    return ` <tg-button-row align="center">
+      <tg-button type="callback_data" data="add:${v.id}" >
+        ${`${v.name} - ${v.price} ₸ (в наличии ${v.stock}шт)`}
+      </tg-button>
+    </tg-button-row>`;
+  })
+  .join("\n")}
+  
+<tg-button-row align="center">
+      <tg-button type="callback_data" data="cat:${product.categoryId}" >
+      Назад
+      </tg-button>
+    </tg-button-row>
+  `;
+  },
+};
