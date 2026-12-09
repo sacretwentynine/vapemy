@@ -1,4 +1,4 @@
-import { icons } from "../../utils/icons.js";
+import { icons, tableSpacer } from "../../utils/icons.js";
 
 export const catalogView = {
   categories(categories: { id: number; name: string }[]) {
@@ -7,6 +7,7 @@ export const catalogView = {
      <tr><td align="center">${icons.shop} <b>Vapemy</b></td></tr>
      <tr><td align="center">${icons.catalog} <b>Каталог</b></td></tr>
      <tr><td align="center"><b>Выбери категорию</b></td></tr>
+     ${tableSpacer()}
   </table>
 
 ${categories
@@ -31,7 +32,8 @@ ${categories
        availableProd.length > 0
          ? `<tr><td align="center">${icons.box} <b>Выбери продукцию</b></td></tr>`
          : `<tr><td align="center">${icons.warn} <b>В этой категории продукции нет</b></td></tr>`
-     } 
+     }
+     ${tableSpacer()}
    </table>
 
 ${availableProd
@@ -62,6 +64,7 @@ ${product.imageUrl ? '<img src="tg://photo?id=banner">' : ""}
    <table>
      <tr><td align="center">${icons.shop} <b>Vapemy</b></td></tr>
      <tr><td align="center"><b>${product.name}</b>\n\n${product.description ?? "оригинальный товар"}\n\n${icons.price} Выберите вариант:</td></tr>
+     ${tableSpacer()}
    </table>
 
 ${available

@@ -9,8 +9,9 @@ export const cartView = {
     </table>
 
     <tg-button-row align="center">
-      <tg-button type="callback_data" data="catalog" style="primary">${icons.catalog} Каталог</tg-button>
-      <tg-button type="callback_data" data="main_menu">${icons.shop} Главное меню</tg-button>
+      <tg-button type="callback_data" data="main_menu">${icons.shop} Главное меню</tg-button>   
+       <tg-button type="callback_data" data="catalog" style="primary">${icons.catalog} Каталог</tg-button>
+
     </tg-button-row>
   `;
   },
