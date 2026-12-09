@@ -20,4 +20,4 @@ export const icons = {
   adult: icon("5922610170034132416", "🔞"),
 };
 export const tableSpacer = (cols = 1) =>
-  `<tr><td${cols > 1 ? ` colspan="${cols}"` : ""} align="center">${"─".repeat(22)}</td></tr>`;
+  `<tr><td${cols > 1 ? ` colspan="${cols}"` : ""} align="center">${"─".repeat(25)}</td></tr>`;
