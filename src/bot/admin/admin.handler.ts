@@ -89,6 +89,7 @@ adminHandler.callbackQuery(/^admin_cancel:(\d+)$/, async (ctx) => {
 });
 
 adminHandler.callbackQuery("admin_menu", async (ctx) => {
+  ctx.session.step = "idle";
   await Promise.all([
     ctx.answerCallbackQuery(),
     showRichScreen(ctx, adminMenuHtml),
@@ -175,7 +176,7 @@ adminHandler.on("message:text", async (ctx, next) => {
     try {
       if (!ctx.session.newProduct || !ctx.session.lastMessageId) return;
       const price = Number(ctx.message.text.trim());
-      if (Number.isNaN(price) || price <= 0) {
+      if (!Number.isInteger(price) || price <= 0) {
         await ctx.deleteMessage();
         await editRichById(
           ctx,
@@ -209,7 +210,7 @@ adminHandler.on("message:text", async (ctx, next) => {
     try {
       if (!ctx.session.newProduct || !ctx.session.lastMessageId) return;
       const stock = Number(ctx.message.text.trim());
-      if (Number.isNaN(stock) || stock <= 0) {
+      if (!Number.isInteger(stock) || stock <= 0) {
         await ctx.deleteMessage();
         await editRichById(
           ctx,
@@ -263,6 +264,16 @@ adminHandler.callbackQuery("admin_stock", async (ctx) => {
   ]);
 
   await showRichScreen(ctx, adminView.stockList(variants));
+});
+
+adminHandler.callbackQuery(/^admin_stock:page:(\d+)$/, async (ctx) => {
+  const page = Number(ctx.match[1]);
+  const [, variants] = await Promise.all([
+    ctx.answerCallbackQuery(),
+    getActiveVariants(),
+  ]);
+
+  await showRichScreen(ctx, adminView.stockList(variants, page));
 });
 
 adminHandler.callbackQuery(/^admin_var:(\d+)$/, async (ctx) => {
@@ -326,6 +337,7 @@ adminHandler.callbackQuery(/^admin_stock:(add|sub):(\d+)$/, async (ctx) => {
 });
 
 adminHandler.callbackQuery("admin_import", async (ctx) => {
+  ctx.session.step = "admin_import";
   await Promise.all([
     ctx.answerCallbackQuery(),
     showRichScreen(ctx, adminView.importPrompt),
@@ -333,6 +345,8 @@ adminHandler.callbackQuery("admin_import", async (ctx) => {
 });
 
 adminHandler.on("message:document", async (ctx) => {
+  if (ctx.session.step !== "admin_import") return;
+
   if (!ctx.message.document.file_name?.endsWith(".csv")) {
     await showRichScreen(ctx, adminView.importNeedCsv);
     return;
@@ -341,13 +355,17 @@ adminHandler.on("message:document", async (ctx) => {
   const file = await ctx.getFile();
   if (!file.file_path) return;
 
-  const res = await fetch(
-    `https://api.telegram.org/file/bot${process.env.BOT_TOKEN}/${file.file_path}`,
-  );
-  const csvText = await res.text();
-
   try {
+    const res = await fetch(
+      `https://api.telegram.org/file/bot${process.env.BOT_TOKEN}/${file.file_path}`,
+    );
+    if (!res.ok) {
+      throw new Error(`Не удалось скачать файл (HTTP ${res.status})`);
+    }
+    const csvText = await res.text();
+
     const { created, updated } = await importCatalogFromCsv(csvText);
+    ctx.session.step = "idle";
     await showRichScreen(ctx, adminView.importSuccess(created, updated));
   } catch (error) {
     logger.error("Ошибка импорта CSV", error);

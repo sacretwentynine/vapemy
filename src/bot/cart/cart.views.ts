@@ -1,17 +1,17 @@
 import { icons } from "../../utils/icons.js";
+import { escapeHtml } from "../../utils/escapeHtml.js";
 
 export const cartView = {
   cart_empty(notices: string[]) {
     return `
-    ${notices.length > 0 ? `<blockquote>${icons.warn} ${notices.join("\n")}</blockquote>` : ""}
+    ${notices.length > 0 ? `<blockquote>${icons.warn} ${notices.map(escapeHtml).join("\n")}</blockquote>` : ""}
     <table>
       <tr><td align="center">${icons.box} <b>Корзина пуста</b></td></tr>
     </table>
 
     <tg-button-row align="center">
-      <tg-button type="callback_data" data="main_menu">${icons.shop} Главное меню</tg-button>   
-       <tg-button type="callback_data" data="catalog" style="primary">${icons.catalog} Каталог</tg-button>
-
+      <tg-button type="callback_data" data="main_menu">${icons.shop} Главное меню</tg-button>
+      <tg-button type="callback_data" data="catalog" style="primary">${icons.catalog} Каталог</tg-button>
     </tg-button-row>
   `;
   },
@@ -29,7 +29,7 @@ export const cartView = {
     total: number,
   ) {
     return `
-  ${notices.length > 0 ? `<blockquote>${icons.warn} ${notices.join("\n")}</blockquote>` : ""}
+  ${notices.length > 0 ? `<blockquote>${icons.warn} ${notices.map(escapeHtml).join("\n")}</blockquote>` : ""}
   <table>
     <tr>
       <td><b>Позиция</b></td>
@@ -41,7 +41,7 @@ export const cartView = {
       .map(
         (item) => `
       <tr>
-        <td>${item.variant.name}</td>
+        <td>${escapeHtml(item.variant.name)}</td>
         <td align="center">${item.quantity}</td>
         <td align="right">${(item.variant.price * item.quantity).toLocaleString("ru-RU")} ₸</td>
       </tr>
@@ -61,7 +61,7 @@ export const cartView = {
       (item) => `
     <tg-button-row align="center">
       <tg-button type="callback_data" data="cart_qty:sub:${item.id}" style="danger">-</tg-button>
-      <tg-button type="callback_data" data="noop">${item.variant.name} (${item.quantity})</tg-button>
+      <tg-button type="callback_data" data="noop">${escapeHtml(item.variant.name)} (${item.quantity})</tg-button>
       <tg-button type="callback_data" data="cart_qty:add:${item.id}" style="success">+</tg-button>
     </tg-button-row>
   `,
@@ -117,7 +117,7 @@ export const cartView = {
 
     <tr>
       <td align="center">${icons.phone} <b>Телефон:</b></td>
-      <td align="center">${phone}</td>
+      <td align="center">${escapeHtml(phone)}</td>
     </tr>
 
     <tr>
@@ -142,7 +142,7 @@ export const cartView = {
 
     <tr>
       <td align="center">${icons.phone} <b>Телефон:</b></td>
-      <td align="center">${phone}</td>
+      <td align="center">${escapeHtml(phone ?? "—")}</td>
     </tr>
 
     <tr>
@@ -183,7 +183,7 @@ export const cartView = {
     .map(
       (item) => `
     <tr>
-      <td>${item.variant.name} × ${item.quantity}</td>
+      <td>${escapeHtml(item.variant.name)} × ${item.quantity}</td>
       <td align="right">${(item.variant.price * item.quantity).toLocaleString("ru-RU")} ₸</td>
     </tr>
   `,
@@ -196,11 +196,11 @@ export const cartView = {
   </tr>
   <tr>
     <td>${icons.phone} <b>Телефон:</b></td>
-    <td align="right">${phone}</td>
+    <td align="right">${escapeHtml(phone ?? "—")}</td>
   </tr>
   <tr>
     <td>${icons.address} <b>Адрес:</b></td>
-    <td align="right">${address}</td>
+    <td align="right">${escapeHtml(address ?? "—")}</td>
   </tr>
 </table>
 
@@ -243,7 +243,7 @@ export const cartView = {
     .map(
       (item) => `
     <tr>
-      <td>${item.variant.name} × ${item.quantity}</td>
+      <td>${escapeHtml(item.variant.name)} × ${item.quantity}</td>
       <td align="right">${(item.variant.price * item.quantity).toLocaleString("ru-RU")} ₸</td>
     </tr>
   `,
@@ -256,11 +256,11 @@ export const cartView = {
   </tr>
   <tr>
     <td>${icons.phone} <b>Телефон:</b></td>
-    <td align="right">${order.phone}</td>
+    <td align="right">${escapeHtml(order.phone ?? "—")}</td>
   </tr>
   <tr>
     <td>${icons.address} <b>Адрес:</b></td>
-    <td align="right">${order.address}</td>
+    <td align="right">${escapeHtml(order.address ?? "—")}</td>
   </tr>
 </table>
 
@@ -298,15 +298,15 @@ export const cartView = {
   </tr>
   <tr>
     <td><b>Клиент:</b></td>
-    <td align="right">${user.firstName ?? "Без имени"} (@${user.username ?? "нет"})</td>
+    <td align="right">${escapeHtml(user.firstName ?? "Без имени")} (@${escapeHtml(user.username ?? "нет")})</td>
   </tr>
   <tr>
     <td>${icons.phone} <b>Телефон:</b></td>
-    <td align="right">${order.phone}</td>
+    <td align="right">${escapeHtml(order.phone ?? "—")}</td>
   </tr>
   <tr>
     <td>${icons.address} <b>Адрес:</b></td>
-    <td align="right">${order.address}</td>
+    <td align="right">${escapeHtml(order.address ?? "—")}</td>
   </tr>
   <tr>
     <td colspan="2"><b>Товары:</b></td>
@@ -316,7 +316,7 @@ export const cartView = {
     .map(
       (item) => `
     <tr>
-      <td>${item.variant.name} × ${item.quantity}</td>
+      <td>${escapeHtml(item.variant.name)} × ${item.quantity}</td>
       <td align="right">${(item.variant.price * item.quantity).toLocaleString("ru-RU")} ₸</td>
     </tr>
   `,

@@ -7,7 +7,6 @@ export async function getCartItems(userId: number) {
 export async function clearCart(userId: number) {
   return await cartRepo.clearCart(userId);
 }
-
 export async function syncCart(userId: number) {
   const items = await cartRepo.getCartItems(userId);
   const validItems: typeof items = [];
@@ -17,16 +16,19 @@ export async function syncCart(userId: number) {
     return { validItems, notices, total: 0 };
   }
 
+  const ops: Promise<unknown>[] = [];
   let total = 0;
 
   for (const item of items) {
     if (item.variant.stock <= 0 || item.variant.isDeleted) {
-      await cartRepo.deleteCartItem_itemId(item.id);
+      ops.push(cartRepo.deleteCartItem_itemId(item.id));
       notices.push(`${item.variant.name} закончился и убран из корзины`);
     } else if (item.quantity > item.variant.stock) {
-      await cartRepo.updateQuantity_itemId_quantity_userId(
-        item.id,
-        item.variant.stock,
+      ops.push(
+        cartRepo.updateQuantity_itemId_quantity_userId(
+          item.id,
+          item.variant.stock,
+        ),
       );
       item.quantity = item.variant.stock;
       notices.push(
@@ -40,9 +42,12 @@ export async function syncCart(userId: number) {
     }
   }
 
+  if (ops.length > 0) {
+    await Promise.all(ops);
+  }
+
   return { validItems, notices, total };
 }
-
 export async function addToCart(userId: number, variantId: number) {
   const variant = await cartRepo.findVariant_varId(variantId);
 

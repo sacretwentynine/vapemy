@@ -9,7 +9,8 @@ export interface SessionData {
     | "admin_prod"
     | "admin_var"
     | "admin_price"
-    | "admin_stock";
+    | "admin_stock"
+    | "admin_import";
   phone?: string | undefined;
   address?: string | undefined;
   lastMessageId?: number | undefined;

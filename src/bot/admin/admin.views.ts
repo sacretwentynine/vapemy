@@ -1,4 +1,5 @@
 import { icons } from "../../utils/icons.js";
+import { escapeHtml } from "../../utils/escapeHtml.js";
 
 export const adminView = {
   orderConfirmedAdmin(orderId: number) {
@@ -28,7 +29,7 @@ export const adminView = {
 ${categories
   .map((cat) => {
     return ` <tg-button-row align="center">
-      <tg-button type="callback_data" data="admin_add_cat:${cat.id}">${cat.name}</tg-button>
+      <tg-button type="callback_data" data="admin_add_cat:${cat.id}">${escapeHtml(cat.name)}</tg-button>
     </tg-button-row>`;
   })
   .join("\n")}
@@ -54,7 +55,7 @@ ${categories
    <tr><td colspan="2" align="center">${icons.add} <b>Добавление товара</b></td></tr>
 <tr>
 <td align="center"><b>Название товара</b></td>
-<td align="center"><b>${productName}</b></td>
+<td align="center"><b>${escapeHtml(productName)}</b></td>
 </tr>
 <tr><td colspan="2" align="center">Введите название варианта</td></tr>
 <tr><td colspan="2" align="center">(например, WAKA soPro 20000 Клубника малина или Husky Double Ice Холодная вишня)</td></tr>
@@ -73,11 +74,11 @@ ${categories
    <tr><td colspan="2" align="center">${icons.add} <b>Добавление товара</b></td></tr>
 <tr>
 <td align="center"><b>Название товара</b></td>
-<td align="center"><b>${productName}</b></td>
+<td align="center"><b>${escapeHtml(productName ?? "")}</b></td>
 </tr>
 <tr>
 <td align="center">Название варианта</td>
-<td align="center">${variantName}</td>
+<td align="center">${escapeHtml(variantName ?? "")}</td>
 </tr>
 <tr><td colspan="2" align="center">${icons.price} Введите цену</td></tr>
 <tr><td colspan="2" align="center">(Например 5000 или 15000)</td></tr>
@@ -91,7 +92,7 @@ ${categories
   addPriceError: `<table>
    <tr><td colspan="2" align="center">${icons.add} <b>Добавление товара</b></td></tr>
 <tr><td colspan="2" align="center">${icons.warn} <b>Ошибка</b></td></tr>
-<tr><td colspan="2" align="center">Введите цену числом больше 0</td></tr>
+<tr><td colspan="2" align="center">Введите цену целым числом больше 0</td></tr>
 </table>
 
   <tg-button-row align="center">
@@ -107,11 +108,11 @@ ${categories
    <tr><td colspan="2" align="center">${icons.add} <b>Добавление товара</b></td></tr>
 <tr>
 <td align="center"><b>Название товара</b></td>
-<td align="center"><b>${productName}</b></td>
+<td align="center"><b>${escapeHtml(productName ?? "")}</b></td>
 </tr>
 <tr>
 <td align="center">Название варианта</td>
-<td align="center">${variantName}</td>
+<td align="center">${escapeHtml(variantName ?? "")}</td>
 </tr>
 <tr>
 <td align="center">${icons.price} Цена за ед</td>
@@ -129,7 +130,7 @@ ${categories
   addStockError: `<table>
    <tr><td colspan="2" align="center">${icons.add} <b>Добавление товара</b></td></tr>
 <tr><td colspan="2" align="center">${icons.warn} <b>Ошибка</b></td></tr>
-<tr><td colspan="2" align="center">Введите кол-во числом больше 0</td></tr>
+<tr><td colspan="2" align="center">Введите кол-во целым числом больше 0</td></tr>
 </table>
 
   <tg-button-row align="center">
@@ -146,11 +147,11 @@ ${categories
    <tr><td colspan="2" align="center">${icons.ok} <b>Добавлено!</b></td></tr>
 <tr>
 <td align="center"><b>Название товара</b></td>
-<td align="center"><b>${productName}</b></td>
+<td align="center"><b>${escapeHtml(productName ?? "")}</b></td>
 </tr>
 <tr>
 <td align="center">Название варианта</td>
-<td align="center">${variantName}</td>
+<td align="center">${escapeHtml(variantName ?? "")}</td>
 </tr>
 <tr>
 <td align="center">${icons.price} Цена за ед</td>
@@ -178,24 +179,43 @@ ${categories
       name: string;
       stock: number;
     }[],
+    page = 0,
   ) {
+    const pageSize = 8;
     const sorted = [...variants].sort((a, b) => b.stock - a.stock);
+    const totalPages = Math.max(1, Math.ceil(sorted.length / pageSize));
+    const currentPage = Math.min(Math.max(0, page), totalPages - 1);
+    const slice = sorted.slice(
+      currentPage * pageSize,
+      (currentPage + 1) * pageSize,
+    );
+
+    const paginationRow =
+      totalPages > 1
+        ? `
+<tg-button-row align="center">
+  ${currentPage > 0 ? `<tg-button type="callback_data" data="admin_stock:page:${currentPage - 1}">${icons.back}</tg-button>` : ""}
+  <tg-button type="callback_data" data="noop">${currentPage + 1} / ${totalPages}</tg-button>
+  ${currentPage < totalPages - 1 ? `<tg-button type="callback_data" data="admin_stock:page:${currentPage + 1}">➡️</tg-button>` : ""}
+</tg-button-row>`
+        : "";
+
     return `
 <table>
   <tr>
-    <td align="center">${icons.box} <b>Склад / Остатки</b></td>
+    <td align="center">${icons.box} <b>Склад / Остатки (${sorted.length})</b></td>
   </tr>
 </table>
 
-${sorted
+${slice
   .map(
     (v) => `
 <tg-button-row align="center">
-  <tg-button type="callback_data" data="admin_var:${v.id}">${v.product.name} — ${v.name} (${v.stock} шт.)</tg-button>
+  <tg-button type="callback_data" data="admin_var:${v.id}">${escapeHtml(v.product.name)} — ${escapeHtml(v.name)} (${v.stock} шт.)</tg-button>
 </tg-button-row>`,
   )
   .join("\n")}
-
+${paginationRow}
 <tg-button-row align="center">
   <tg-button type="callback_data" data="admin_menu">${icons.back} Назад</tg-button>
 </tg-button-row>
@@ -212,11 +232,11 @@ ${sorted
     return `
 <table>
   <tr>
-    <td colspan="2" align="center">${icons.box} <b>${v.product.name}</b></td>
+    <td colspan="2" align="center">${icons.box} <b>${escapeHtml(v.product.name)}</b></td>
   </tr>
   <tr>
     <td><b>Вариант:</b></td>
-    <td align="right">${v.name}</td>
+    <td align="right">${escapeHtml(v.name)}</td>
   </tr>
   <tr>
     <td>${icons.price} <b>Цена:</b></td>
@@ -282,12 +302,13 @@ ${sorted
   },
 
   importError(error: unknown) {
+    const msg = error instanceof Error ? error.message : String(error);
     return `<table>
   <tr>
     <td align="center">${icons.warn} <b>Ошибка</b></td> 
   </tr>
     <tr>
-    <td align="center"><code>${error}</code></td> 
+    <td align="center"><code>${escapeHtml(msg)}</code></td> 
   </tr>
 </table>
 

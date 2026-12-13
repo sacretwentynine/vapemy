@@ -1,4 +1,5 @@
 import { icons } from "../../utils/icons.js";
+import { escapeHtml } from "../../utils/escapeHtml.js";
 
 const ORDER_STATUS: Record<string, string> = {
   NEW: `${icons.warn} Ожидает подтверждения`,
@@ -34,7 +35,7 @@ ${orders
   .map(
     (o) => `
 <tg-button-row align="center">
-  <tg-button type="callback_data" data="my_order:${o.id}">Заказ №${o.id} — ${o.totalPrice.toLocaleString("ru-RU")} ₸ (${ORDER_STATUS[o.status] ?? o.status})</tg-button>
+  <tg-button type="callback_data" data="my_order:${o.id}">Заказ №${o.id} — ${o.totalPrice.toLocaleString("ru-RU")} ₸ (${ORDER_STATUS[o.status] ?? escapeHtml(o.status)})</tg-button>
 </tg-button-row>`,
   )
   .join("\n")}
@@ -64,7 +65,7 @@ ${orders
   </tr>
   <tr>
     <td><b>Статус:</b></td>
-    <td align="right">${ORDER_STATUS[orderDetails.status] ?? orderDetails.status}</td>
+    <td align="right">${ORDER_STATUS[orderDetails.status] ?? escapeHtml(orderDetails.status)}</td>
   </tr>
   <tr>
     <td><b>Дата:</b></td>
@@ -72,11 +73,11 @@ ${orders
   </tr>
   <tr>
     <td>${icons.phone} <b>Телефон:</b></td>
-    <td align="right">${orderDetails.phone ?? "—"}</td>
+    <td align="right">${escapeHtml(orderDetails.phone ?? "—")}</td>
   </tr>
   <tr>
     <td>${icons.address} <b>Адрес:</b></td>
-    <td align="right">${orderDetails.address ?? "—"}</td>
+    <td align="right">${escapeHtml(orderDetails.address ?? "—")}</td>
   </tr>
   <tr>
     <td colspan="2"><b>Состав заказа:</b></td>
@@ -86,7 +87,7 @@ ${orders
     .map(
       (item) => `
     <tr>
-      <td>${item.variant.name} × ${item.quantity}</td>
+      <td>${escapeHtml(item.variant.name)} × ${item.quantity}</td>
       <td align="right">${(item.price * item.quantity).toLocaleString("ru-RU")} ₸</td>
     </tr>
   `,

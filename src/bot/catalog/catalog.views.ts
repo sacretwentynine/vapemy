@@ -1,4 +1,5 @@
 import { icons, tableSpacer } from "../../utils/icons.js";
+import { escapeHtml } from "../../utils/escapeHtml.js";
 
 export const catalogView = {
   categories(categories: { id: number; name: string }[]) {
@@ -13,7 +14,7 @@ export const catalogView = {
 ${categories
   .map((cat) => {
     return ` <tg-button-row align="center">
-      <tg-button type="callback_data" data="cat:${cat.id}">${cat.name}</tg-button>
+      <tg-button type="callback_data" data="cat:${cat.id}">${escapeHtml(cat.name)}</tg-button>
     </tg-button-row>`;
   })
   .join("\n")}
@@ -39,7 +40,7 @@ ${categories
 ${availableProd
   .map((prod) => {
     return ` <tg-button-row align="center">
-      <tg-button type="callback_data" data="prod:${prod.id}">${prod.name}</tg-button>
+      <tg-button type="callback_data" data="prod:${prod.id}">${escapeHtml(prod.name)}</tg-button>
     </tg-button-row>`;
   })
   .join("\n")}
@@ -63,14 +64,14 @@ ${availableProd
 ${product.imageUrl ? '<img src="tg://photo?id=banner">' : ""}
    <table>
      <tr><td align="center">${icons.shop} <b>Vapemy</b></td></tr>
-     <tr><td align="center"><b>${product.name}</b>\n\n${product.description ?? "оригинальный товар"}\n\n${icons.price} Выберите вариант:</td></tr>
+     <tr><td align="center"><b>${escapeHtml(product.name)}</b>\n\n${escapeHtml(product.description ?? "оригинальный товар")}\n\n${icons.price} Выберите вариант:</td></tr>
      ${tableSpacer()}
    </table>
 
 ${available
   .map((v) => {
     return ` <tg-button-row align="center">
-      <tg-button type="callback_data" data="add:${v.id}">${v.name} - ${v.price} ₸ (в наличии ${v.stock} шт.)</tg-button>
+      <tg-button type="callback_data" data="add:${v.id}">${escapeHtml(v.name)} - ${v.price} ₸ (в наличии ${v.stock} шт.)</tg-button>
     </tg-button-row>`;
   })
   .join("\n")}
