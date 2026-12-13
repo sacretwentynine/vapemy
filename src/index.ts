@@ -7,12 +7,12 @@ import { catalogHandler } from "./bot/catalog/catalog.handler.js";
 import { cartHandler } from "./bot/cart/cart.handler.js";
 import { adminHandler } from "./bot/admin/admin.handler.js";
 import { orderHandler } from "./bot/orders/orders.handler.js";
-import { orm } from "./prisma/db.js";
+import { db, orm } from "./prisma/db.js";
 import { logger } from "./utils/logger.js";
 
 const port = Number(process.env.PORT) || 3000;
-http
-  .createServer((req, res) => {
+const server = http
+  .createServer((_req, res) => {
     res.writeHead(200);
     res.end("OK");
   })
@@ -29,7 +29,10 @@ const bot = new Bot<MyContext>(token);
 bot.use(async (ctx, next) => {
   const start = Date.now();
   await next();
-  console.log(Date.now() - start);
+  const elapsed = Date.now() - start;
+  if (elapsed > 1500) {
+    logger.warn("Slow update", { elapsedMs: elapsed, updateId: ctx.update.update_id });
+  }
 });
 bot.use(session({ initial: (): SessionData => ({ step: "idle" }) }));
 
@@ -81,3 +84,16 @@ process.on("unhandledRejection", (reason) => {
 process.on("uncaughtException", (err) => {
   logger.error("Uncaught Exception", err);
 });
+
+async function shutdown(signal: string) {
+  logger.info(`Received ${signal}, shutting down...`);
+  await bot.stop();
+  await db.close().catch((err) => logger.error("DB close error", err));
+  server.close(() => {
+    process.exit(0);
+  });
+  setTimeout(() => process.exit(0), 3000).unref();
+}
+
+process.once("SIGINT", () => void shutdown("SIGINT"));
+process.once("SIGTERM", () => void shutdown("SIGTERM"));

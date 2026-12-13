@@ -5,6 +5,7 @@ import { adminMenuHtml } from "../../utils/keyboards.js";
 import { editRichById, showRichScreen } from "../../utils/renderScreen.js";
 import { importCatalogFromCsv } from "../../services/import.service.js";
 import { logger } from "../../utils/logger.js";
+import { toAlertText } from "../../utils/errors.js";
 import { adminView } from "./admin.views.js";
 import {
   addProductVariant,
@@ -19,6 +20,9 @@ export const adminHandler = new Composer<MyContext>();
 
 adminHandler.use(async (ctx, next) => {
   if (String(ctx.from?.id) !== process.env.ADMIN_ID) {
+    if (ctx.callbackQuery) {
+      await ctx.answerCallbackQuery().catch(() => {});
+    }
     return;
   }
   await next();
@@ -43,18 +47,16 @@ adminHandler.callbackQuery(/^admin_confirm:(\d+)$/, async (ctx) => {
         rich_message: { html: adminView.orderConfirmedUser(order.id) },
       });
     } catch (error) {
-      if (error instanceof Error) {
-        logger.error("Ошибка уведомления клиента о подтверждении", error);
-      }
+      logger.error("Ошибка уведомления клиента о подтверждении", error);
     }
   } catch (error) {
-    if (error instanceof Error) {
-      logger.error("Ошибка подтверждения заказа", error);
-      await ctx.answerCallbackQuery({
-        text: `Ошибка: ${error.message}`,
+    logger.error("Ошибка подтверждения заказа", error);
+    await ctx
+      .answerCallbackQuery({
+        text: toAlertText(error, "Ошибка: "),
         show_alert: true,
-      });
-    }
+      })
+      .catch(() => {});
   }
 });
 
@@ -73,18 +75,16 @@ adminHandler.callbackQuery(/^admin_cancel:(\d+)$/, async (ctx) => {
         rich_message: { html: adminView.orderCancelledUser(order.id) },
       });
     } catch (error) {
-      if (error instanceof Error) {
-        logger.error("Ошибка уведомления клиента об отмене", error);
-      }
+      logger.error("Ошибка уведомления клиента об отмене", error);
     }
   } catch (error) {
-    if (error instanceof Error) {
-      logger.error("Ошибка отмены заказа", error);
-      await ctx.answerCallbackQuery({
-        text: `Ошибка: ${error.message}`,
+    logger.error("Ошибка отмены заказа", error);
+    await ctx
+      .answerCallbackQuery({
+        text: toAlertText(error, "Ошибка: "),
         show_alert: true,
-      });
-    }
+      })
+      .catch(() => {});
   }
 });
 
@@ -344,18 +344,19 @@ adminHandler.callbackQuery("admin_import", async (ctx) => {
   ]);
 });
 
-adminHandler.on("message:document", async (ctx) => {
-  if (ctx.session.step !== "admin_import") return;
+adminHandler.on("message:document", async (ctx, next) => {
+  if (ctx.session.step !== "admin_import") return next();
 
-  if (!ctx.message.document.file_name?.endsWith(".csv")) {
+  if (!ctx.message.document.file_name?.toLowerCase().endsWith(".csv")) {
     await showRichScreen(ctx, adminView.importNeedCsv);
     return;
   }
 
-  const file = await ctx.getFile();
-  if (!file.file_path) return;
-
   try {
+    const file = await ctx.getFile();
+    if (!file.file_path) {
+      throw new Error("Telegram не вернул путь к файлу");
+    }
     const res = await fetch(
       `https://api.telegram.org/file/bot${process.env.BOT_TOKEN}/${file.file_path}`,
     );

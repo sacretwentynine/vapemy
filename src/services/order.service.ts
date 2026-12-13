@@ -8,22 +8,42 @@ export async function createOrderFromCart(
   return await db.transaction(async (tx) => {
     const t = tx.orm.public;
 
-    const cart = await t.CartItem.include("variant").where({ userId }).all();
+    const cartRows = await t.CartItem.where({ userId })
+      .orderBy((c) => c.id.asc())
+      .forUpdate()
+      .all();
 
-    if (cart.length === 0) {
+    if (cartRows.length === 0) {
       throw new Error("Корзина пуста");
     }
 
-    let totalPrice = 0;
+    const variantIds = [...new Set(cartRows.map((c) => c.variantId))].sort(
+      (a, b) => a - b,
+    );
+    const lockedVariants = await t.ProductVariant.where((v) =>
+      v.id.in(variantIds),
+    )
+      .orderBy((v) => v.id.asc())
+      .forUpdate()
+      .all();
 
-    for (const item of cart) {
-      if (item.variant.stock < item.quantity || item.variant.isDeleted) {
+    const variantMap = new Map(lockedVariants.map((v) => [v.id, v]));
+
+    let totalPrice = 0;
+    const items = cartRows.map((item) => {
+      const variant = variantMap.get(item.variantId);
+      if (!variant) {
+        throw new Error("Товар не найден");
+      }
+      if (variant.isDeleted || variant.stock < item.quantity) {
         throw new Error(
-          `Недостаточно товара ${item.variant.name}. Реальный остаток: ${item.variant.stock}, Кол-во заданное пользователем: ${item.quantity}`,
+          `Недостаточно товара ${variant.name}. Реальный остаток: ${variant.stock}, в корзине: ${item.quantity}`,
         );
       }
-      totalPrice += item.variant.price * item.quantity;
-    }
+      totalPrice += variant.price * item.quantity;
+      return { ...item, variant };
+    });
+
     const order = await t.Order.create({
       userId,
       totalPrice,
@@ -31,7 +51,7 @@ export async function createOrderFromCart(
       address,
     });
 
-    for (const item of cart) {
+    for (const item of items) {
       await t.OrderItem.create({
         orderId: order.id,
         variantId: item.variantId,
@@ -45,44 +65,42 @@ export async function createOrderFromCart(
       });
     }
     await t.CartItem.where({
-      userId: userId,
+      userId,
     }).deleteAll();
     return {
       order,
-      items: cart,
+      items,
     };
   });
 }
 
 export async function confirmOrder(orderId: number) {
-  const order = await db.orm.public.Order.include("user")
-    .where({
-      id: orderId,
-    })
-    .first();
-  if (!order) {
-    throw new Error("Заявка не найдена");
-  }
-  if (order.status !== "NEW") {
-    throw new Error(
-      "Нельзя подтвердить уже отменённый или повторно подтверждённый заказ",
-    );
-  }
-  await db.orm.public.Order.where({ id: orderId }).update({
-    status: "CONFIRMED",
+  return await db.transaction(async (tx) => {
+    const t = tx.orm.public;
+    const order = await t.Order.where({ id: orderId }).forUpdate().first();
+    if (!order) {
+      throw new Error("Заявка не найдена");
+    }
+    if (order.status !== "NEW") {
+      throw new Error(
+        "Нельзя подтвердить уже отменённый или повторно подтверждённый заказ",
+      );
+    }
+    await t.Order.where({ id: orderId }).update({
+      status: "CONFIRMED",
+    });
+    const user = await t.User.where({ id: order.userId }).first();
+    if (!user) {
+      throw new Error("Пользователь заказа не найден");
+    }
+    return { ...order, status: "CONFIRMED", user };
   });
-  return order;
 }
 
 export async function cancelOrder(orderId: number) {
   return await db.transaction(async (tx) => {
     const t = tx.orm.public;
-    const order = await t.Order.include("user")
-      .include("items")
-      .where({
-        id: orderId,
-      })
-      .first();
+    const order = await t.Order.where({ id: orderId }).forUpdate().first();
     if (!order) {
       throw new Error("Заявка не найдена");
     }
@@ -93,17 +111,39 @@ export async function cancelOrder(orderId: number) {
       status: "CANCELLED",
     });
 
-    for (const i of order.items) {
-      const prodVar = await t.ProductVariant.where({
-        id: i.variantId,
-      }).first();
-      if (prodVar) {
-        await t.ProductVariant.where({ id: i.variantId }).update({
-          stock: prodVar.stock + i.quantity,
-        });
+    const orderItems = await t.OrderItem.where({ orderId }).all();
+    const restoreQtyByVariant = new Map<number, number>();
+    for (const item of orderItems) {
+      restoreQtyByVariant.set(
+        item.variantId,
+        (restoreQtyByVariant.get(item.variantId) ?? 0) + item.quantity,
+      );
+    }
+
+    const variantIds = [...restoreQtyByVariant.keys()].sort((a, b) => a - b);
+    if (variantIds.length > 0) {
+      const lockedVariants = await t.ProductVariant.where((v) =>
+        v.id.in(variantIds),
+      )
+        .orderBy((v) => v.id.asc())
+        .forUpdate()
+        .all();
+
+      for (const variant of lockedVariants) {
+        const qty = restoreQtyByVariant.get(variant.id) ?? 0;
+        if (qty > 0) {
+          await t.ProductVariant.where({ id: variant.id }).update({
+            stock: variant.stock + qty,
+          });
+        }
       }
     }
-    return order;
+
+    const user = await t.User.where({ id: order.userId }).first();
+    if (!user) {
+      throw new Error("Пользователь заказа не найден");
+    }
+    return { ...order, status: "CANCELLED", user };
   });
 }
 
